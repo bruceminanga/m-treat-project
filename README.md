@@ -174,6 +174,7 @@ docker compose up --build
 * ✅ **Enterprise EKS (`aws_eks_cluster`):** Local Kubernetes cluster running hardened non-root React/Nginx and Django pods behind `ingress-nginx` and zero-trust `NetworkPolicy` enforcement.
 * ✅ **Application Load Balancer (`aws_lb`):** Public HTTP ingress routing external traffic to the cluster (`website_url` output).
 * ✅ **`modules/ec2-app-server` (Legacy Single-VM Option):** Maintained as an alternate single-instance deployment module.
+* ✅ **Terraform CI (GitHub Actions):** Automated formatting (terraform fmt), multi-environment validation (dev/prod), linting (TFLint), and IaC security scanning (Trivy) on every push and Pull Request.
 
 ### Phase 2: Production Hardening & AWS Enhancements (Roadmap)
 

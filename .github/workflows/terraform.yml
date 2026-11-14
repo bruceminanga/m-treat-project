@@ -3,6 +3,7 @@ name: "Terraform CI"
 on:
   pull_request:
     branches: [main]
+    # Only trigger this workflow when Terraform or this pipeline changes (saves CI minutes)
     paths:
       - "terraform/**"
       - ".github/workflows/terraform.yaml"
@@ -12,11 +13,17 @@ on:
       - "terraform/**"
       - ".github/workflows/terraform.yaml"
 
+# Principle of least privilege: CI validation only needs read access to the repo
+permissions:
+  contents: read
+
 jobs:
-  validate:
+  lint-and-validate:
     name: "Validate (${{ matrix.env }})"
     runs-on: ubuntu-latest
     strategy:
+      # Validate both dev and prod even if one fails, so all errors surface in one run
+      fail-fast: false
       matrix:
         env: [dev, prod]
 
@@ -31,11 +38,39 @@ jobs:
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
 
+      # Checks formatting across all environments and shared modules (../../ = terraform/)
       - name: Check Formatting
         run: terraform fmt -check -recursive ../../
 
+      # -backend=false skips connecting to remote S3 state (not needed for syntax validation)
       - name: Terraform Init (Validation Mode)
         run: terraform init -backend=false
 
       - name: Terraform Validate
         run: terraform validate
+
+      # Catches deeper provider/best-practice issues (unused variables, deprecated syntax)
+      # that standard 'terraform validate' misses
+      - name: Setup TFLint
+        uses: terraform-linters/setup-tflint@v4
+
+      - name: Run TFLint
+        run: tflint --recursive
+
+  security-scan:
+    name: "IaC Security Scan (Trivy)"
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      # Audits Terraform for misconfigurations (open security groups, unencrypted RDS/S3, hardcoded secrets)
+      - name: Run Trivy Misconfiguration Scan
+        uses: aquasecurity/trivy-action@0.35.0
+        with:
+          scan-type: "config"
+          scan-ref: "terraform"
+          severity: "CRITICAL,HIGH"
+          # Audit-only while iterating locally on Floci; set to "1" to enforce a strict prod gate
+          exit-code: "0"
