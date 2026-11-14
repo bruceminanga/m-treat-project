@@ -266,7 +266,7 @@ resource "aws_instance" "app_server" {
 
   vpc_security_group_ids = [aws_security_group.app_firewall.id]
 
- # ----------------------------------------------------------------------------
+  # ----------------------------------------------------------------------------
   # PRODUCTION DISK CONFIGURATION:
   # (Uncomment when deploying to real AWS with a real Ubuntu AMI)
   # ----------------------------------------------------------------------------

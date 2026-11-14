@@ -1,5 +1,5 @@
 module "app_server" {
-  source = "../../../modules/ec2-app-server"
+  source        = "../../../modules/ec2-app-server"
   environment   = var.environment
   vpc_id        = data.terraform_remote_state.networking.outputs.vpc_id
   subnet_id     = data.terraform_remote_state.networking.outputs.public_subnet_id

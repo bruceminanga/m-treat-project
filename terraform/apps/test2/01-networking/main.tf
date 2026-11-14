@@ -1,5 +1,5 @@
 module "vpc" {
-  source = "../../../modules/vpc"
+  source             = "../../../modules/vpc"
   environment        = var.environment
   aws_region         = var.aws_region
   vpc_cidr           = var.vpc_cidr
