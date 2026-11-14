@@ -22,7 +22,7 @@ const Dashboard = () => {
       try {
         const token = localStorage.getItem("access_token");
         const response = await axios.get(
-          "http://localhost:8000/api/accounts/profile/",
+          "/api/accounts/profile/",
           {
             headers: { Authorization: `Bearer ${token}` },
           }
@@ -59,7 +59,7 @@ const Dashboard = () => {
     try {
       const token = localStorage.getItem("access_token");
       await axios.put(
-        "http://localhost:8000/api/accounts/profile/update/",
+        "/api/accounts/profile/update/",
         profile,
         {
           headers: { Authorization: `Bearer ${token}` },

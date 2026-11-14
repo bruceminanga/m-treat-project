@@ -5,7 +5,7 @@ namespace: frontend-dev
 namePrefix: dev-
 
 resources:
-  - ../../base/ # Ensure this points directly to where base kustomization.yaml is
+  - ../../base/
   - namespace.yaml
   - ingress.yaml
 
@@ -14,6 +14,10 @@ configMapGenerator:
     literals:
       - DEBUG=True
       - ALLOWED_HOSTS=*
+      - DB_NAME=mydb
+      - DB_USER=myuser
+      - DB_HOST=dev-postgres
+      - DB_PORT=5432
       - POSTGRES_DB=mydb
       - POSTGRES_USER=myuser
       - POSTGRES_HOST=dev-postgres
@@ -25,10 +29,13 @@ secretGenerator:
   - name: backend-secret
     literals:
       - SECRET_KEY=any-local-secret-key-here
+      - DB_PASSWORD=stronglocalpassword
       - POSTGRES_PASSWORD=stronglocalpassword
       - DJANGO_SUPERUSER_PASSWORD=stronglocalpassword
+  - name: frontend-secrets
+    literals:
+      - VITE_API_URL=/api
 
-# Only inject labels UNIQUE to the 'dev' environment:
 labels:
   - pairs:
       app.kubernetes.io/instance: frontend-dev
